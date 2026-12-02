@@ -3,8 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { normalizeBdPhone } from "./phone";
 
-// ডেলিভারি চার্জ — প্লেসহোল্ডার, পরে অ্যাডমিন সেটিংস থেকে আসবে
-export const DELIVERY: Record<string, number> = { dhaka: 80, outside: 130 };
+import { DELIVERY } from "./config";
 
 export const CheckoutInput = z.object({
   idempotencyKey: z.string().min(16).max(64),

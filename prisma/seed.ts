@@ -8,12 +8,13 @@ const P: [string,string,number][] = [
 ["prescription","Metro Square",1290],["prescription","Studio Round",1290],
 ["sunglasses","Vintage Wood Grain",1390],["sunglasses","Polarized Classic",1490],["sunglasses","Magnetic 6-in-1",1990],
 ["night-driving","Rider Night Driving",1190],["accessories","Anti-Fog Spray",250]];
+const PUBLISH = process.env.SEED_PUBLISHED === "true"; // শুধু টেস্ট ডোমেইনে
 const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-");
 async function main(){
   let i=0; for(const [s,n] of Object.entries(cats)) await db.category.upsert({where:{slug:s},update:{},create:{slug:s,name:n,sort:i++}});
   for(const [c,name,price] of P){
     const cat=await db.category.findUniqueOrThrow({where:{slug:c}});
-    await db.product.upsert({where:{slug:slug(name)},update:{},create:{slug:slug(name),name,categoryId:cat.id,published:false,
+    await db.product.upsert({where:{slug:slug(name)},update:PUBLISH?{published:true}:{},create:{slug:slug(name),name,categoryId:cat.id,published:PUBLISH,
       variants:{create:[{sku:"PVBD-"+slug(name).toUpperCase(),label:"Default",price,stock:20}]}}});
   }
   for(const key of ["gtmId","metaVerification"]) await db.setting.upsert({where:{key},update:{},create:{key,value:""}});
