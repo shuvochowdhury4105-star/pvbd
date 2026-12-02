@@ -1,0 +1,64 @@
+generator client { provider = "prisma-client-js" }
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+model Category {
+  id Int @id @default(autoincrement())
+  slug String @unique
+  name String
+  sort Int @default(0)
+  products Product[]
+}
+model Product {
+  id Int @id @default(autoincrement())
+  slug String @unique
+  name String
+  published Boolean @default(false)
+  categoryId Int
+  category Category @relation(fields: [categoryId], references: [id])
+  variants Variant[]
+}
+model Variant {
+  id Int @id @default(autoincrement())
+  sku String @unique
+  label String
+  price Int
+  stock Int @default(0)
+  productId Int
+  product Product @relation(fields: [productId], references: [id])
+}
+model Order {
+  id Int @id @default(autoincrement())
+  idempotencyKey String @unique
+  status String @default("placed")
+  name String
+  phone String
+  area String
+  address String @db.Text
+  subtotal Int
+  shipping Int
+  total Int
+  snapshot Json
+  stockRestored Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+model StockMovement {
+  id Int @id @default(autoincrement())
+  variantId Int
+  delta Int
+  reason String
+  orderId Int?
+  createdAt DateTime @default(now())
+}
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  passwordHash String
+  role String @default("order_agent")
+  mfaSecret String?
+}
+model Setting {
+  key String @id
+  value String @db.Text
+}
